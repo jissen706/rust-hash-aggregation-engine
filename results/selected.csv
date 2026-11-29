@@ -1,0 +1,5 @@
+workload,strategy,threads
+hold_small,seq_vector,1
+hold_medium,local_vector,4
+hold_uniform,seq_vector,1
+hold_skew65,seq_vector,1

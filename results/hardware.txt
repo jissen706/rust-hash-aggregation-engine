@@ -1,0 +1,14 @@
+rustc 1.98.1 (48a229cea 2026-09-01)
+binary: rustc
+commit-hash: 48a229ceaefd4985c50990b14116b6d856af0985
+commit-date: 2026-09-01
+host: aarch64-apple-darwin
+release: 1.98.1
+LLVM version: 22.1.8
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+machdep.cpu.brand_string: Apple M5
+hw.physicalcpu: 10
+hw.logicalcpu: 10
+hw.memsize: 25769803776

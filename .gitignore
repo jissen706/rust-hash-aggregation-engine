@@ -1,0 +1,7 @@
+
+/target/
+/.venv/
+/results.zip
+/results 2/
+__pycache__/
+.DS_Store
