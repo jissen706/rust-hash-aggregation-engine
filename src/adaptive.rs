@@ -124,15 +124,31 @@ fn distance(a: Features, b: Features) -> f64 {
         + 4.0 * (a.hot_fraction - b.hot_fraction).abs()
 }
 
-pub fn choose(input: Features, rules: &[Rule]) -> Plan {
+fn nearest_plan<'a>(input: Features, rules: impl Iterator<Item = &'a Rule>) -> Plan {
     rules
-        .iter()
         .min_by(|a, b| distance(input, a.features).total_cmp(&distance(input, b.features)))
         .map(|rule| rule.plan)
         .unwrap_or(Plan {
             strategy: Strategy::SeqHash,
             threads: 1,
         })
+}
+
+pub fn choose(input: Features, rules: &[Rule]) -> Plan {
+    nearest_plan(input, rules.iter())
+}
+
+/// Select the nearest calibrated plan that can run with the supplied pools.
+pub fn choose_available(input: Features, rules: &[Rule], pools: &[(usize, ThreadPool)]) -> Plan {
+    nearest_plan(
+        input,
+        rules.iter().filter(|rule| {
+            !rule.plan.strategy.is_parallel()
+                || pools
+                    .iter()
+                    .any(|(threads, _)| *threads == rule.plan.threads)
+        }),
+    )
 }
 
 pub fn aggregate_adaptive(
@@ -142,7 +158,7 @@ pub fn aggregate_adaptive(
     pools: &[(usize, ThreadPool)],
 ) -> HashMap<u32, i64> {
     // Feature extraction and plan selection intentionally occur on every query.
-    let plan = choose(features(records, groups), rules);
+    let plan = choose_available(features(records, groups), rules, pools);
     execute(plan, records, groups, pools)
 }
 

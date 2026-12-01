@@ -51,7 +51,7 @@ pub fn aggregate_hybrid(
 
         for record in chunk {
             if record.group_id == hot_key {
-                hot_sum += record.val;
+                hot_sum = hot_sum.wrapping_add(record.val);
                 saw_hot = true;
             } else {
                 let index = record.group_id as usize;

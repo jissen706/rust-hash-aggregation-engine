@@ -14,7 +14,8 @@ pub fn aggregate_sequential(records: &[Record]) -> HashMap<u32, i64> {
     let mut totals = HashMap::new();
 
     for record in records {
-        *totals.entry(record.group_id).or_insert(0) += record.val;
+        let sum = totals.entry(record.group_id).or_insert(0_i64);
+        *sum = sum.wrapping_add(record.val);
     }
 
     totals
@@ -24,7 +25,8 @@ pub fn aggregate_parallel(records: &[Record]) -> HashMap<u32, i64> {
     records
         .par_iter()
         .fold(HashMap::new, |mut local_map, record| {
-            *local_map.entry(record.group_id).or_insert(0) += record.val;
+            let sum = local_map.entry(record.group_id).or_insert(0_i64);
+            *sum = sum.wrapping_add(record.val);
             local_map
         })
         .reduce(HashMap::new, merge_maps)
@@ -32,7 +34,8 @@ pub fn aggregate_parallel(records: &[Record]) -> HashMap<u32, i64> {
 
 fn merge_maps(mut map_a: HashMap<u32, i64>, map_b: HashMap<u32, i64>) -> HashMap<u32, i64> {
     for (key, value) in map_b {
-        *map_a.entry(key).or_insert(0) += value;
+        let sum = map_a.entry(key).or_insert(0);
+        *sum = sum.wrapping_add(value);
     }
 
     map_a

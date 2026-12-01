@@ -9,7 +9,7 @@ pub fn aggregate_sequential_vector(records: &[Record], groups: u32) -> HashMap<u
     for record in records {
         let index = record.group_id as usize;
         let total = totals[index].get_or_insert(0);
-        *total += record.val;
+        *total = total.wrapping_add(record.val);
     }
 
     let mut result = HashMap::new();
@@ -55,14 +55,16 @@ pub fn aggregate_parallel_vector(
 
             for record in chunk {
                 let index = record.group_id as usize;
-                *local[index].get_or_insert(0) += record.val;
+                let total = local[index].get_or_insert(0);
+                *total = total.wrapping_add(record.val);
             }
             local
         })
         .reduce_with(|mut left, right| {
             for (index, value) in right.into_iter().enumerate() {
                 if let Some(sum) = value {
-                    *left[index].get_or_insert(0) += sum;
+                    let total = left[index].get_or_insert(0);
+                    *total = total.wrapping_add(sum);
                 }
             }
             left

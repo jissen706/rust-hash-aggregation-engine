@@ -172,6 +172,29 @@ fn verify_all_strategies(records: &[Record], groups: u32) {
 }
 
 #[test]
+fn test_all_strategies_agree_at_integer_limits() {
+    let mut records = vec![
+        Record {
+            group_id: 0,
+            val: i64::MAX,
+        },
+        Record {
+            group_id: 0,
+            val: 1,
+        },
+    ];
+    assert_eq!(aggregate_sequential(&records)[&0], i64::MIN);
+    verify_all_strategies(&records, 1);
+
+    records.push(Record {
+        group_id: 0,
+        val: -1,
+    });
+    assert_eq!(aggregate_sequential(&records)[&0], i64::MAX);
+    verify_all_strategies(&records, 1);
+}
+
+#[test]
 fn test_all_strategies_uniform() {
     let records = generate_dataset(10_000, 32, Distribution::Uniform, 42);
 

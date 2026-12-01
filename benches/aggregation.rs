@@ -1,7 +1,7 @@
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use hash_aggregation_engine::adaptive::{
-    Plan, Strategy, aggregate_adaptive, choose, chunk_size, execute, features, load_rules,
-    make_pools,
+    Plan, Strategy, aggregate_adaptive, choose_available, chunk_size, execute, features,
+    load_rules, make_pools,
 };
 use hash_aggregation_engine::aggregate::aggregate_sequential;
 use hash_aggregation_engine::data::{Distribution, generate_dataset};
@@ -185,7 +185,7 @@ fn benchmarks(c: &mut Criterion) {
                 }
             }
         } else {
-            let plan = choose(observed, &rules);
+            let plan = choose_available(observed, &rules, &pools);
             selected.push_str(&format!(
                 "{},{},{}\n",
                 w.id,
